@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG, explained playfully · Interactive demo</title>
+  <meta name="description" content="An interactive, beginner-friendly guide to Retrieval-Augmented Generation (RAG): what it is, how it works, why it matters, with a live in-browser demo. Bilingual EN/ไทย." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+  <!-- ====== NAV ====== -->
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#home">
+      <span class="nav__logo" aria-hidden="true">🧠</span>
+      <span data-i18n="brand">RAG Explained</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#what" data-i18n="nav_what">What</a>
+      <a href="#why" data-i18n="nav_why">Why</a>
+      <a href="#how" data-i18n="nav_how">How</a>
+      <a href="#embeddings" data-i18n="nav_embed">Embeddings</a>
+      <a href="#demo" data-i18n="nav_demo">Demo</a>
+      <a href="#compare" data-i18n="nav_compare">Compare</a>
+      <a href="#uses" data-i18n="nav_uses">Uses</a>
+    </nav>
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
+      <span class="lang-toggle__dot" aria-hidden="true">🌐</span>
+      <span id="langLabel">ไทย</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ====== HERO ====== -->
+    <section class="hero" id="home">
+      <div class="hero__blobs" aria-hidden="true">
+        <span class="blob blob--1"></span>
+        <span class="blob blob--2"></span>
+        <span class="blob blob--3"></span>
+      </div>
+      <div class="hero__inner">
+        <span class="badge" data-i18n="hero_badge">✨ Interactive guide</span>
+        <h1 class="hero__title" data-i18n="hero_title">RAG, explained playfully</h1>
+        <p class="hero__sub" data-i18n="hero_sub">
+          Give an AI a memory it can look things up in. Learn how Retrieval-Augmented
+          Generation works — then try a real retrieval demo, right in your browser.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#demo" data-i18n="hero_cta_demo">Try the demo</a>
+          <a class="btn btn--ghost" href="#what" data-i18n="hero_cta_learn">Learn the basics</a>
+        </div>
+        <div class="hero__chips">
+          <span class="chip" data-i18n="hero_chip1">🔍 Retrieval</span>
+          <span class="chip" data-i18n="hero_chip2">🧩 Context</span>
+          <span class="chip" data-i18n="hero_chip3">✨ Grounded answers</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== WHAT ====== -->
+    <section class="section" id="what">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="what_title">So… what is RAG?</h2>
+        <p class="section__lead" data-i18n="what_lead">
+          A large language model is smart but forgetful — it only knows what it saw during training.
+          RAG lets it look up trusted information first, then answer using what it found.
+        </p>
+      </div>
+
+      <div class="acronym">
+        <article class="acard acard--r">
+          <span class="acard__letter">R</span>
+          <h3 data-i18n="what_r_t">Retrieval</h3>
+          <p data-i18n="what_r_d">Search a knowledge source for the passages most relevant to the question.</p>
+        </article>
+        <span class="acard__plus" aria-hidden="true">+</span>
+        <article class="acard acard--a">
+          <span class="acard__letter">A</span>
+          <h3 data-i18n="what_a_t">Augmented</h3>
+          <p data-i18n="what_a_d">Add those passages to the prompt as fresh, trustworthy context.</p>
+        </article>
+        <span class="acard__plus" aria-hidden="true">→</span>
+        <article class="acard acard--g">
+          <span class="acard__letter">G</span>
+          <h3 data-i18n="what_g_t">Generation</h3>
+          <p data-i18n="what_g_d">The model writes an answer grounded in that context — and can cite it.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        <span class="callout__emoji" aria-hidden="true">💡</span>
+        <div>
+          <strong data-i18n="what_analogy_title">An everyday analogy</strong>
+          <p data-i18n="what_analogy">
+            It's an open-book exam. Instead of memorising everything, the AI is allowed to
+            flip to the right page first, then answer in its own words.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== WHY ====== -->
+    <section class="section section--tint" id="why">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="why_title">Why bother? The problems it fixes</h2>
+        <p class="section__lead" data-i18n="why_lead">
+          Plain language models have a few well-known weaknesses. RAG tackles each one by fetching
+          the right text at the moment you ask.
+        </p>
+      </div>
+      <div class="cards" id="whyCards"><!-- rendered by JS --></div>
+    </section>
+
+    <!-- ====== HOW ====== -->
+    <section class="section" id="how">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="how_title">How it works, step by step</h2>
+        <p class="section__lead" data-i18n="how_lead">
+          The pipeline splits into two phases: prepare your knowledge once (steps 1–4), then answer
+          questions any time (steps 5–8).
+        </p>
+        <p class="hint" data-i18n="how_hint">👆 Tap any step to see what happens.</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline__track" id="pipelineTrack"><!-- rendered by JS --></div>
+        <div class="pipeline__detail" id="pipelineDetail" data-i18n="how_detail_default">
+          Tap a step above to read more about it.
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== EMBEDDINGS ====== -->
+    <section class="section section--tint" id="embeddings">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="embed_title">Embeddings: turning meaning into numbers</h2>
+        <p class="section__lead" data-i18n="embed_lead">
+          An embedding model turns each piece of text into a vector — a list of numbers — so that
+          texts with similar meaning land close together. Retrieval is just finding the nearest neighbours.
+        </p>
+        <p class="hint" data-i18n="embed_hint">👆 Click a bubble to see what sits closest to it.</p>
+      </div>
+
+      <div class="embed">
+        <div class="embed__map" id="embedMap" role="group" aria-label="Embedding map">
+          <svg class="embed__lines" id="embedLines" aria-hidden="true"></svg>
+          <!-- bubbles rendered by JS -->
+        </div>
+        <aside class="embed__panel">
+          <div class="embed__selected" id="embedSelected" data-i18n="embed_pick">
+            Pick a bubble to explore →
+          </div>
+          <h4 data-i18n="embed_closest">Closest in meaning</h4>
+          <ol class="embed__list" id="embedClosest"><!-- rendered by JS --></ol>
+          <p class="note" data-i18n="embed_note">
+            Heads up: real embeddings come from neural networks and can have hundreds of dimensions.
+            This is a simplified 2-D illustration so the idea is easy to see.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====== DEMO ====== -->
+    <section class="section" id="demo">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="demo_title">Live demo: ask the knowledge base</h2>
+        <p class="section__lead" data-i18n="demo_lead">
+          Meet <strong>Bloom</strong>, a made-up smart indoor garden. A plain model has never heard of it —
+          but with RAG it can answer accurately from Bloom's product docs below.
+        </p>
+      </div>
+
+      <div class="demo">
+        <!-- Knowledge base -->
+        <div class="demo__kb">
+          <div class="demo__kb-head">
+            <h3 data-i18n="demo_kb_title">📚 Knowledge base</h3>
+            <span class="demo__kb-sub" data-i18n="demo_kb_sub">Bloom product docs</span>
+          </div>
+          <div class="kb-list" id="kbList"><!-- rendered by JS --></div>
+        </div>
+
+        <!-- Query + results -->
+        <div class="demo__main">
+          <label class="demo__label" for="queryInput" data-i18n="demo_input_label">Ask a question about Bloom</label>
+          <div class="demo__inputrow">
+            <input id="queryInput" class="demo__input" type="text"
+                   data-i18n-ph="demo_ph" placeholder="e.g. Does Bloom work without wifi?" autocomplete="off" />
+            <button id="searchBtn" class="btn btn--primary" type="button" data-i18n="demo_search">Search</button>
+          </div>
+          <div class="demo__try">
+            <span class="demo__try-label" data-i18n="demo_try">Try:</span>
+            <div class="demo__chips" id="tryChips"><!-- rendered by JS --></div>
+          </div>
+
+          <!-- Pipeline status -->
+          <div class="demo__status" id="demoStatus" aria-live="polite"></div>
+
+          <!-- Empty state -->
+          <div class="demo__empty" id="demoEmpty" data-i18n="demo_empty">
+            Type a question or tap a suggestion to watch retrieval happen. ✨
+          </div>
+
+          <!-- Results -->
+          <div class="demo__results" id="demoResults" hidden>
+            <div class="demo__block">
+              <h4 class="demo__block-title">
+                <span data-i18n="demo_retrieved_title">🔍 Retrieved passages</span>
+              </h4>
+              <div class="retrieved" id="retrievedList"></div>
+            </div>
+
+            <div class="demo__block">
+              <h4 class="demo__block-title" data-i18n="demo_prompt_title">🧩 Prompt sent to the model</h4>
+              <pre class="prompt" id="promptBox"></pre>
+            </div>
+
+            <div class="demo__block">
+              <h4 class="demo__block-title" data-i18n="demo_answers_title">✨ The difference RAG makes</h4>
+              <div class="answers">
+                <div class="answer answer--bad">
+                  <div class="answer__tag" data-i18n="demo_norag">Without RAG</div>
+                  <p id="noRagAnswer"></p>
+                </div>
+                <div class="answer answer--good">
+                  <div class="answer__tag" data-i18n="demo_rag">With RAG</div>
+                  <p id="ragAnswer"></p>
+                  <div class="answer__sources">
+                    <span data-i18n="demo_sources">Sources:</span>
+                    <span id="ragSources"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="note" data-i18n="demo_note">
+            Note: to keep this page 100% in your browser with no servers or API keys, the demo ranks text
+            using keyword similarity (TF-IDF). Real RAG uses neural embeddings — but the
+            retrieve → augment → generate flow you see here is exactly the same.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== COMPARE ====== -->
+    <section class="section section--tint" id="compare">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="compare_title">RAG vs. the alternatives</h2>
+        <p class="section__lead" data-i18n="compare_lead">
+          Three ways to make an AI useful with your knowledge. They're not mutually exclusive —
+          but RAG is often the fastest, safest place to start.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="compare" id="compareTable"><!-- rendered by JS --></table>
+      </div>
+    </section>
+
+    <!-- ====== USE CASES ====== -->
+    <section class="section" id="uses">
+      <div class="section__head">
+        <h2 class="section__title" data-i18n="uses_title">Where RAG shines</h2>
+        <p class="section__lead" data-i18n="uses_lead">
+          Anywhere an AI needs to answer from a specific, changing, or private body of knowledge.
+        </p>
+      </div>
+      <div class="cards" id="useCards"><!-- rendered by JS --></div>
+    </section>
+  </main>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__made" data-i18n="footer_made">Built as an interactive explainer of RAG. 🧠</p>
+      <p class="footer__note" data-i18n="footer_note">
+        100% static · runs entirely in your browser · no tracking, no API keys.
+      </p>
+      <p class="footer__disclaimer" data-i18n="footer_disclaimer">
+        “Bloom” is a fictional product used for the demo. Educational use only.
+      </p>
+    </div>
+  </footer>
+
+  <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
+
+  <script src="js/content.js"></script>
+  <script src="js/rag.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
